@@ -95,13 +95,13 @@
 			<artifactId>spring-modulith-actuator</artifactId>
 			<scope>runtime</scope>
 		</dependency>
-		<!-- Temporarily disabled while diagnosing Tomcat startup
+
 		<dependency>
 			<groupId>org.springframework.modulith</groupId>
 			<artifactId>spring-modulith-observability</artifactId>
 			<scope>runtime</scope>
 		</dependency>
-		-->
+
         <dependency>
             <groupId>io.jsonwebtoken</groupId>
             <artifactId>jjwt-api</artifactId>
