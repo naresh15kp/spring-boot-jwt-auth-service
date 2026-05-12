@@ -1,0 +1,99 @@
+### -----------------------------------------------------------------------
+### Inventory Identity Service – manual test harness (IntelliJ HTTP client)
+### Base URL is overridable via the `host` env var if you set up an env file.
+### -----------------------------------------------------------------------
+
+@host = http://localhost:8086
+@contentType = application/json
+
+### 1. REGISTER – happy path (expect 201 Created + accessToken)
+POST {{host}}/api/v1/auth/register
+Content-Type: {{contentType}}
+
+{
+  "username": "naresh",
+  "email": "naresh@example.com",
+  "password": "Secret123"
+}
+
+> {%
+    client.global.set("accessToken", response.body.accessToken);
+    client.test("status 201", () => client.assert(response.status === 201));
+    client.test("has token",   () => client.assert(response.body.accessToken.length > 20));
+%}
+
+
+### 2. REGISTER – duplicate username (expect 409 ProblemDetail)
+POST {{host}}/api/v1/auth/register
+Content-Type: {{contentType}}
+
+{
+  "username": "naresh",
+  "email": "another@example.com",
+  "password": "Secret123"
+}
+
+
+### 3. REGISTER – invalid payload (expect 400 with field errors)
+POST {{host}}/api/v1/auth/register
+Content-Type: {{contentType}}
+
+{
+  "username": "a",
+  "email": "not-an-email",
+  "password": "weak"
+}
+
+
+### 4. LOGIN – happy path with username (expect 200 + accessToken)
+POST {{host}}/api/v1/auth/login
+Content-Type: {{contentType}}
+
+{
+  "usernameOrEmail": "naresh",
+  "password": "Secret123"
+}
+
+> {%
+    client.global.set("accessToken", response.body.accessToken);
+    client.test("status 200", () => client.assert(response.status === 200));
+%}
+
+
+### 5. LOGIN – happy path with email (expect 200)
+POST {{host}}/api/v1/auth/login
+Content-Type: {{contentType}}
+
+{
+  "usernameOrEmail": "naresh@example.com",
+  "password": "Secret123"
+}
+
+
+### 6. LOGIN – wrong password (expect 401 ProblemDetail)
+POST {{host}}/api/v1/auth/login
+Content-Type: {{contentType}}
+
+{
+  "usernameOrEmail": "naresh",
+  "password": "WrongPass1"
+}
+
+
+### 7. PROTECTED – /me without token (expect 401)
+GET {{host}}/api/v1/me
+
+
+### 8. PROTECTED – /me with valid token (expect 200 + username)
+GET {{host}}/api/v1/me
+Authorization: Bearer {{accessToken}}
+
+
+### 9. PROTECTED – /me with tampered token (expect 401)
+GET {{host}}/api/v1/me
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.tampered.signature
+
+
+### 10. ACTUATOR – health is public (expect 200)
+GET {{host}}/actuator/health
+

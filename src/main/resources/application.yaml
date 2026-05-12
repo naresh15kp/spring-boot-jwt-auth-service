@@ -1,0 +1,36 @@
+server:
+  port: ${SERVER_PORT:8086}
+
+spring:
+  application:
+    name: inventory-identity-service
+  profiles:
+    default: dev
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/inventory_identity}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc.time_zone: UTC
+        format_sql: true
+
+security:
+  jwt:
+    # Base64-encoded HMAC secret (>= 256 bits). Override via env in production.
+    secret: ${JWT_SECRET:Y2hhbmdlLW1lLXRoaXMtaXMtYS1kZXYtb25seS1zZWNyZXQta2V5LWZvci1obWFjLXNoYTI1Ng==}
+    issuer: ${JWT_ISSUER:inventory-identity-service}
+    expiration: ${JWT_EXPIRATION_MS:3600000} # 1 hour
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when-authorized
